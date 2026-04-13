@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MotoAudio">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Moto Audio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0A0A0B;
+    --surface: #141416;
+    --surface2: #1C1C1F;
+    --border: #2A2A2E;
+    --border2: #38383D;
+    --amber: #F59E0B;
+    --amber-dim: #92600A;
+    --amber-bg: #1A1200;
+    --teal: #10B981;
+    --teal-bg: #021A10;
+    --blue: #3B82F6;
+    --blue-bg: #0A1628;
+    --red: #EF4444;
+    --red-bg: #1A0A0A;
+    --text: #F0F0F2;
+    --text2: #8A8A94;
+    --text3: #505058;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; overscroll-behavior: none; }
+
+  .app { display: flex; flex-direction: column; min-height: 100dvh; padding-top: calc(var(--safe-top) + 16px); padding-bottom: calc(var(--safe-bottom) + 16px); }
+
+  /* Header */
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 0 20px 20px; }
+  .header-logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 34px; height: 34px; background: var(--amber); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .logo-icon svg { width: 20px; height: 20px; }
+  .logo-text { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: 0.05em; color: var(--text); }
+  .logo-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .header-badge { background: var(--amber-bg); border: 1px solid var(--amber-dim); border-radius: 20px; padding: 4px 10px; font-size: 11px; font-weight: 500; color: var(--amber); font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.06em; }
+
+  /* Scroll area */
+  .scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 16px; }
+
+  /* Section label */
+  .slabel { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.12em; color: var(--text3); text-transform: uppercase; margin-bottom: 10px; margin-top: 24px; padding: 0 4px; }
+  .slabel:first-child { margin-top: 0; }
+
+  /* Profile cards */
+  .profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pcard { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px; cursor: pointer; transition: border-color 0.15s, background 0.15s; position: relative; overflow: hidden; }
+  .pcard::before { content: ''; position: absolute; inset: 0; opacity: 0; background: var(--amber-bg); transition: opacity 0.15s; }
+  .pcard.active { border-color: var(--amber); }
+  .pcard.active::before { opacity: 1; }
+  .pcard:active { transform: scale(0.97); }
+  .pcard-icon { font-size: 24px; margin-bottom: 10px; position: relative; }
+  .pcard-name { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 3px; letter-spacing: 0.02em; position: relative; }
+  .pcard.active .pcard-name { color: var(--amber); }
+  .pcard-sub { font-size: 11px; color: var(--text2); line-height: 1.45; position: relative; }
+  .pcard-dot { position: absolute; top: 12px; right: 12px; width: 8px; height: 8px; border-radius: 50%; background: var(--amber); opacity: 0; transition: opacity 0.15s; }
+  .pcard.active .pcard-dot { opacity: 1; }
+
+  /* Device status */
+  .devices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .dchip { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 8px; text-align: center; }
+  .dchip-icon { font-size: 20px; margin-bottom: 6px; }
+  .dchip-name { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: 0.02em; margin-bottom: 4px; }
+  .dchip-role { font-size: 10px; color: var(--text2); }
+  .dchip-status { display: flex; align-items: center; justify-content: center; gap: 4px; margin-bottom: 4px; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status-on { background: var(--teal); box-shadow: 0 0 6px var(--teal); }
+  .status-off { background: var(--text3); }
+  .status-label { font-size: 10px; font-weight: 500; }
+  .status-label.on { color: var(--teal); }
+  .status-label.off { color: var(--text3); }
+
+  /* Progress */
+  .progress-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .progress-title { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: 0.03em; }
+  .progress-count { font-size: 12px; color: var(--text2); }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--teal); border-radius: 2px; transition: width 0.3s ease; }
+
+  /* Steps */
+  .steps { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+  .step { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  .step:last-child { border-bottom: none; }
+  .step.done { background: var(--teal-bg); }
+  .step-num { width: 24px; height: 24px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 600; color: var(--text2); margin-top: 1px; transition: all 0.15s; }
+  .step.done .step-num { background: var(--teal); border-color: var(--teal); color: #021A10; }
+  .step-body { flex: 1; min-width: 0; }
+  .step-text { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.4; margin-bottom: 3px; }
+  .step.done .step-text { color: var(--text2); text-decoration: line-through; text-decoration-color: var(--text3); }
+  .step-note { font-size: 11px; color: var(--text2); line-height: 1.45; }
+  .step-check { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border2); background: var(--surface2); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 0; transition: all 0.15s; }
+  .step-check:active { transform: scale(0.9); }
+  .step-check.checked { background: var(--teal); border-color: var(--teal); }
+  .step-check svg { width: 12px; height: 10px; opacity: 0; transition: opacity 0.1s; }
+  .step-check.checked svg { opacity: 1; }
+
+  /* Tip */
+  .tip { background: var(--amber-bg); border: 1px solid var(--amber-dim); border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; }
+  .tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .tip-text { font-size: 12px; color: #D4920A; line-height: 1.55; }
+  .tip strong { color: var(--amber); font-weight: 500; }
+
+  /* App buttons */
+  .app-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-bottom: 8px; }
+  .abtn { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 8px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .abtn:active { transform: scale(0.95); background: var(--surface2); }
+  .abtn-icon { font-size: 22px; margin-bottom: 6px; }
+  .abtn-name { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; color: var(--text); letter-spacing: 0.02em; }
+  .abtn-sub { font-size: 10px; color: var(--text2); margin-top: 2px; }
+
+  /* Reset button */
+  .reset-btn { background: var(--surface2); border: 1px solid var(--border2); border-radius: 10px; padding: 10px; text-align: center; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 600; color: var(--text3); letter-spacing: 0.05em; width: 100%; margin-top: 12px; }
+  .reset-btn:active { background: var(--border); }
+
+  /* Install hint (shown only if not standalone) */
+  .install-hint { background: var(--blue-bg); border: 1px solid #1E3A6E; border-radius: 12px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .install-hint-text { font-size: 12px; color: #93C5FD; line-height: 1.5; }
+  .install-hint strong { color: #60A5FA; font-weight: 500; }
+
+  @media (max-width: 360px) {
+    .profiles { grid-template-columns: 1fr 1fr; }
+    .pcard { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="10" cy="9" r="6.5" stroke="#0A0A0B" stroke-width="2"/>
+          <path d="M6 12.5 Q10 15.5 14 12.5" stroke="#0A0A0B" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+          <ellipse cx="10" cy="8.5" rx="4.2" ry="2.5" fill="#0A0A0B"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">MOTO AUDIO</div>
+        <div class="logo-sub">R1300R · HJC Smart 50B · Carpuride</div>
+      </div>
+    </div>
+    <div class="header-badge" id="active-badge">PROFIL 1</div>
+  </div>
+
+  <div class="scroll" id="scroll">
+
+    <div class="slabel">Audio-Profil</div>
+    <div class="profiles" id="profiles"></div>
+
+    <div class="slabel">Gerätestatus</div>
+    <div class="devices" id="devices"></div>
+
+    <div class="slabel">Checkliste</div>
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <div class="progress-title" id="prog-title">Einrichtung</div>
+        <div class="progress-count" id="prog-count">0 / 0</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+
+    <div style="height:10px;"></div>
+    <div class="steps" id="steps"></div>
+
+    <div style="height:12px;"></div>
+    <div class="tip" id="tip-box" style="display:none;">
+      <div class="tip-icon">💡</div>
+      <div class="tip-text" id="tip-text"></div>
+    </div>
+
+    <div class="reset-btn" id="reset-btn">Alle Schritte zurücksetzen</div>
+
+    <div class="slabel" style="margin-top:28px;">Apps & Einstellungen</div>
+    <div class="app-grid">
+      <div class="abtn" onclick="openApp('bmw')">
+        <div class="abtn-icon">🏍️</div>
+        <div class="abtn-name">BMW MyRide</div>
+        <div class="abtn-sub">App öffnen</div>
+      </div>
+      <div class="abtn" onclick="openApp('hjc')">
+        <div class="abtn-icon">🪖</div>
+        <div class="abtn-name">HJC Smart+</div>
+        <div class="abtn-sub">App öffnen</div>
+      </div>
+      <div class="abtn" onclick="openApp('bt')">
+        <div class="abtn-icon">📶</div>
+        <div class="abtn-name">Bluetooth</div>
+        <div class="abtn-sub">Einstellungen</div>
+      </div>
+      <div class="abtn" onclick="openApp('gmaps')">
+        <div class="abtn-icon">🗺️</div>
+        <div class="abtn-name">Google Maps</div>
+        <div class="abtn-sub">Navigation</div>
+      </div>
+      <div class="abtn" onclick="openApp('spotify')">
+        <div class="abtn-icon">🎵</div>
+        <div class="abtn-name">Spotify</div>
+        <div class="abtn-sub">Musik</div>
+      </div>
+      <div class="abtn" onclick="openApp('cc')">
+        <div class="abtn-icon">🔊</div>
+        <div class="abtn-name">Audio-Ausgang</div>
+        <div class="abtn-sub">Kontrollzentrum</div>
+      </div>
+    </div>
+
+    <div style="height:10px;"></div>
+    <div class="install-hint" id="install-hint" style="display:none;">
+      <div style="font-size:18px;flex-shrink:0;">📲</div>
+      <div class="install-hint-text"><strong>Als App installieren:</strong> Tippe auf <strong>Teilen</strong> → <strong>Zum Home-Bildschirm</strong>, um Moto Audio als App zu speichern.</div>
+    </div>
+    <div style="height:20px;"></div>
+
+  </div>
+</div>
+
+<script>
+const PROFILES = [
+  {
+    id: 0,
+    name: 'Helm + CarPlay',
+    sub: 'Carpuride aktiv\nAudio via HJC',
+    icon: '🏍️',
+    badge: 'PROFIL 1',
+    devices: [
+      { icon: '🪖', name: 'HJC 50B',    on: true,  role: 'Audio OUT' },
+      { icon: '📟', name: 'Carpuride',   on: true,  role: 'CarPlay' },
+      { icon: '🏁', name: 'R1300R',      on: true,  role: 'MyRide BT' },
+    ],
+    steps: [
+      { text: 'HJC Smart 50B einschalten',              note: 'Power-Taste am Communicator halten bis LED blinkt' },
+      { text: 'HJC Smart+ App öffnen & prüfen',         note: 'Status muss "Connected" zeigen — sonst Bluetooth neu koppeln' },
+      { text: 'BMW MyRide verbinden',                   note: 'App öffnen → Motorrad auswählen → BT-Verbindung bestätigen' },
+      { text: 'Carpuride W602BS per Kabel anschließen', note: 'USB-C/Lightning → CarPlay startet automatisch am Display' },
+      { text: 'Audio-Ausgabe auf HJC prüfen',           note: 'Kontrollzentrum → AirPlay-Icon tippen → "HJC Smart 50B" wählen' },
+      { text: 'Spotify / Maps auf Carpuride starten',   note: 'Audio läuft über HJC-Helm — Lautstärke am Communicator regeln' },
+    ],
+    tip: 'Bei aktivem CarPlay leitet iOS Audio manchmal um. Falls Spotify nicht über den Helm kommt: <strong>Kontrollzentrum → AirPlay-Icon (Dreieck mit Wellen) → HJC Smart 50B</strong> tippen.',
+  },
+  {
+    id: 1,
+    name: 'Helm solo',
+    sub: 'Kein Display\nAudio via HJC',
+    icon: '🪖',
+    badge: 'PROFIL 2',
+    devices: [
+      { icon: '🪖', name: 'HJC 50B',    on: true,  role: 'Audio OUT' },
+      { icon: '📟', name: 'Carpuride',   on: false, role: 'nicht aktiv' },
+      { icon: '🏁', name: 'R1300R',      on: true,  role: 'MyRide BT' },
+    ],
+    steps: [
+      { text: 'HJC Smart 50B einschalten & verbinden',  note: 'HJC App → Status: Connected' },
+      { text: 'BMW MyRide verbinden',                   note: 'BT-Verbindung zur R1300R für Fahrdaten' },
+      { text: 'Carpuride NICHT anschließen',            note: 'Kein Kabel — sonst startet CarPlay und übernimmt Audio' },
+      { text: 'HJC als Audio-Ausgabe setzen',           note: 'Kontrollzentrum → AirPlay → HJC Smart 50B wählen' },
+      { text: 'Google Maps / Apple Maps starten',       note: 'Navi-Ansagen & Musik kommen direkt über den Helm' },
+    ],
+    tip: 'Ohne CarPlay am besten <strong>Apple Maps oder Google Maps direkt auf dem iPhone</strong> nutzen. iPhone in Lenkertasche oder Halterung — Ansagen laufen sicher über den Helm.',
+  },
+  {
+    id: 2,
+    name: 'Navi + Intercom',
+    sub: 'Gruppenfahrt\nNavi + Kommunikation',
+    icon: '📡',
+    badge: 'PROFIL 3',
+    devices: [
+      { icon: '🪖', name: 'HJC 50B',    on: true,  role: 'Intercom + Navi' },
+      { icon: '📟', name: 'Carpuride',   on: true,  role: 'CarPlay Maps' },
+      { icon: '🏁', name: 'R1300R',      on: true,  role: 'MyRide BT' },
+    ],
+    steps: [
+      { text: 'HJC Smart 50B einschalten',              note: 'Sicherstellen dass Akku voll — Intercom verbraucht mehr' },
+      { text: 'Intercom-Modus aktivieren',              note: 'HJC App → Intercom → andere HJC-Helme in der Gruppe koppeln' },
+      { text: 'BMW MyRide verbinden',                   note: 'Motorrad-BT für Fahrdaten & Warnmeldungen' },
+      { text: 'Carpuride anschließen → CarPlay',        note: 'Google Maps auf CarPlay als Navi starten' },
+      { text: 'Audio-Mix im HJC einstellen',            note: 'In HJC App: Intercom-Lautstärke hoch, Musik etwas runter' },
+      { text: 'Musik pausieren oder leise stellen',     note: 'Bei Gruppenfahrt: Spotify pausieren für klare Kommunikation' },
+      { text: 'Navi-Ansagen testen',                    note: 'Eine Route eingeben → Ansage muss über Helm kommen, nicht laut' },
+    ],
+    tip: 'Der HJC Smart 50B mixt Intercom und Navi-Ansagen automatisch: <strong>Während eines Gesprächs werden Navi-Ansagen leiser gedämpft</strong> ("Voice Priority"). Musik komplett pausieren für optimale Sprachqualität.',
+  },
+  {
+    id: 3,
+    name: 'R1300R Audio',
+    sub: 'Motorrad-BT\nohne Helm-Intercom',
+    icon: '🔊',
+    badge: 'PROFIL 4',
+    devices: [
+      { icon: '🪖', name: 'HJC 50B',    on: false, role: 'nicht aktiv' },
+      { icon: '📟', name: 'Carpuride',   on: true,  role: 'CarPlay' },
+      { icon: '🏁', name: 'R1300R',      on: true,  role: 'Audio OUT' },
+    ],
+    steps: [
+      { text: 'BMW MyRide App öffnen & verbinden',      note: 'R1300R übernimmt Audio für Anrufe über Cockpit-BT' },
+      { text: 'HJC Communicator ausgeschaltet lassen',  note: 'Sonst verbindet er sich automatisch und übernimmt Audio' },
+      { text: 'Carpuride anschließen (optional)',        note: 'CarPlay für Spotify und Navigation am Display' },
+      { text: 'iPhone BT-Einstellungen prüfen',         note: 'R1300R / BMW als bevorzugtes Audiogerät → Anrufe über Cockpit' },
+    ],
+    tip: 'Die R1300R nutzt Bluetooth primär für Fahrdaten und Anrufe über das Cockpit-Mikrofon. <strong>Musik läuft besser weiterhin über den HJC-Helm</strong>, wenn Klangqualität wichtig ist.',
+  },
+];
+
+let activeProfile = 0;
+let checked = {};
+
+function saveState() {
+  try { localStorage.setItem('moto-state', JSON.stringify({ p: activeProfile, c: checked })); } catch(e){}
+}
+function loadState() {
+  try {
+    const s = JSON.parse(localStorage.getItem('moto-state') || '{}');
+    if (s.p !== undefined) activeProfile = s.p;
+    if (s.c !== undefined) checked = s.c;
+  } catch(e){}
+}
+
+function renderProfiles() {
+  const el = document.getElementById('profiles');
+  el.innerHTML = PROFILES.map(p => `
+    <div class="pcard ${p.id === activeProfile ? 'active' : ''}" onclick="selectProfile(${p.id})">
+      <div class="pcard-dot"></div>
+      <div class="pcard-icon">${p.icon}</div>
+      <div class="pcard-name">${p.name}</div>
+      <div class="pcard-sub">${p.sub.replace('\n','<br>')}</div>
+    </div>
+  `).join('');
+}
+
+function renderDevices() {
+  const p = PROFILES[activeProfile];
+  document.getElementById('devices').innerHTML = p.devices.map(d => `
+    <div class="dchip">
+      <div class="dchip-icon">${d.icon}</div>
+      <div class="dchip-name">${d.name}</div>
+      <div class="dchip-status">
+        <div class="status-dot ${d.on ? 'status-on' : 'status-off'}"></div>
+        <div class="status-label ${d.on ? 'on' : 'off'}">${d.on ? 'Aktiv' : 'Aus'}</div>
+      </div>
+      <div class="dchip-role">${d.role}</div>
+    </div>
+  `).join('');
+}
+
+function renderSteps() {
+  const p = PROFILES[activeProfile];
+  const key = 'p' + p.id;
+  const c = checked[key] || {};
+  const total = p.steps.length;
+  const done = Object.values(c).filter(Boolean).length;
+
+  document.getElementById('prog-count').textContent = done + ' / ' + total;
+  document.getElementById('prog-fill').style.width = (total > 0 ? done/total*100 : 0) + '%';
+  document.getElementById('active-badge').textContent = p.badge;
+
+  document.getElementById('steps').innerHTML = p.steps.map((s, i) => `
+    <div class="step ${c[i] ? 'done' : ''}" id="step-${i}">
+      <div class="step-num">${c[i] ? '✓' : (i+1)}</div>
+      <div class="step-body">
+        <div class="step-text">${s.text}</div>
+        <div class="step-note">${s.note}</div>
+      </div>
+      <div class="step-check ${c[i] ? 'checked' : ''}" onclick="toggleStep(${i})">
+        <svg viewBox="0 0 12 10" fill="none"><path d="M1 5l3.5 3.5L11 1" stroke="#021A10" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  `).join('');
+
+  const tip = document.getElementById('tip-box');
+  const tipText = document.getElementById('tip-text');
+  if (p.tip) { tip.style.display = 'flex'; tipText.innerHTML = p.tip; }
+  else { tip.style.display = 'none'; }
+}
+
+function selectProfile(id) {
+  activeProfile = id;
+  saveState();
+  renderProfiles();
+  renderDevices();
+  renderSteps();
+  document.getElementById('scroll').scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleStep(i) {
+  const key = 'p' + activeProfile;
+  if (!checked[key]) checked[key] = {};
+  checked[key][i] = !checked[key][i];
+  saveState();
+  renderSteps();
+}
+
+document.getElementById('reset-btn').addEventListener('click', () => {
+  const key = 'p' + activeProfile;
+  checked[key] = {};
+  saveState();
+  renderSteps();
+});
+
+function openApp(which) {
+  const urls = {
+    bmw:     'bmwmotorradconnected://',
+    hjc:     'https://apps.apple.com/de/app/hjc-smart/id1494779867',
+    bt:      'prefs:root=Bluetooth',
+    gmaps:   'comgooglemaps://',
+    spotify: 'spotify://',
+    cc:      'https://support.apple.com/de-de/guide/iphone/iph59095ec58/ios',
+  };
+  window.location.href = urls[which];
+  if (which === 'hjc' || which === 'cc') window.open(urls[which], '_blank');
+}
+
+function checkInstall() {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (!standalone) {
+    document.getElementById('install-hint').style.display = 'flex';
+  }
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+loadState();
+renderProfiles();
+renderDevices();
+renderSteps();
+checkInstall();
+</script>
+</body>
+</html>
